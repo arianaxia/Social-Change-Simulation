@@ -1,0 +1,782 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rebuilding Everyday Connection</title><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet"><style>
+:root{--pink:#ffc4da;--muted:#b28c9c;--line:#4b2e3b}*{box-sizing:border-box}body{margin:0;background:#080a0c;color:var(--pink);font-family:'DM Sans',sans-serif;line-height:1.65}button,textarea{font:inherit;color:inherit}button{cursor:pointer;background:transparent;border:1px solid var(--pink);padding:13px 22px;border-radius:2px}button:hover,button:focus-visible{background:var(--pink);color:#080a0c}button:disabled{opacity:.35;cursor:default}main{max-width:1000px;margin:auto;padding:48px 26px 150px}.mono,small,label{font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:.015em}header{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px}h1{font-size:clamp(48px,8vw,100px);line-height:.98;letter-spacing:-.065em;font-weight:500;margin:70px 0 30px}h2{font-size:clamp(30px,5vw,54px);line-height:1.1;letter-spacing:-.04em}p{max-width:720px;font-size:18px} .muted{color:var(--muted)}.intro{min-height:75vh}.intro button{margin-top:20px}.path{display:flex;justify-content:space-between;position:relative;margin:55px 0 35px;gap:8px}.path:before{content:'';position:absolute;top:24px;left:5%;right:5%;height:1px;background:var(--line)}.node{position:relative;text-align:center;flex:1;min-width:0}.node button{border-radius:50%;width:49px;height:49px;padding:0;background:#080a0c;font-family:'DM Sans',sans-serif}.node button.active{box-shadow:0 0 0 5px #ffc4da20;background:var(--pink);color:#080a0c}.node button.done{background:#533044}.node small{display:block;margin-top:12px;letter-spacing:0;font-size:10px}.panel{border-top:1px solid var(--line);padding:24px 0}.choices,.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px}.choice{text-align:left;min-height:120px;font-size:23px}.choice span{display:block;font-size:13px;margin-bottom:10px;font-family:'DM Sans',sans-serif}.choice.selected{background:var(--pink);color:#080a0c}.note{border:1px dashed var(--line);padding:18px;margin:24px 0}textarea{width:100%;min-height:160px;background:transparent;border:0;resize:vertical;outline-color:var(--pink)}textarea::placeholder{color:var(--muted)}.footer{position:fixed;bottom:0;left:0;right:0;background:#080a0cf5;border-top:1px solid var(--line);padding:16px 24px;z-index:5}.meters{max-width:950px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:28px}.meterhead{display:flex;justify-content:space-between}.track{height:9px;background:#3b2933;margin:8px 0}.fill{height:100%;background:var(--pink);transition:width .5s}.stat{border-top:1px solid var(--line);padding:20px 0}.big{font-size:52px;line-height:1.2;letter-spacing:-.05em}.actions{display:flex;gap:12px;flex-wrap:wrap}.hidden,[hidden]{display:none!important}section{scroll-margin-top:20px}a{color:inherit}@media(max-width:600px){main{padding:24px 18px 140px}.choices,.stats{grid-template-columns:1fr}.node button{width:38px;height:38px}.path:before{top:19px}.node small{font-size:9px}.meters{gap:16px}header{font-size:10px}}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.path{flex-direction:column;align-items:center;justify-content:center;gap:72px;margin:35px auto;min-height:230px;width:100px}.path:before{top:40px;bottom:40px;left:50%;right:auto;width:1px;height:auto}.node{flex:none}.node button{width:76px;height:76px;display:grid;place-items:center}.node svg{width:32px;height:32px}.node button:disabled{opacity:.45}.panel{border:1px solid var(--line);background:#080a0c;padding:28px;max-width:650px;width:calc(100% - 32px);max-height:80vh;overflow:auto;margin:auto;color:var(--pink)}.panel::backdrop{background:#000b;backdrop-filter:blur(5px)}.panel h2{font-size:30px}.close{float:right;padding:4px 12px}.choice{font-size:19px}.path:has(.node:only-child):before{display:none}
+
+.path{display:block;position:relative;width:100%;height:340px;min-height:340px;margin:12px auto;overflow:hidden;mask-image:linear-gradient(transparent,#000 19%,#000 81%,transparent)}.path:before,.path:has(.node:only-child):before{display:block;top:0;bottom:0;left:50%;width:1px;background:#856174}.path .node{position:absolute;top:50%;left:50%;width:88px;height:88px;transform:translate(-50%,calc(-50% + var(--offset)*100px)) scale(var(--scale));transition:transform .55s cubic-bezier(.2,.75,.25,1),opacity .45s;z-index:1}.path .node button{width:88px;height:88px;background:#080a0c;opacity:1}.path .node button.active{background:var(--pink);color:#080a0c;box-shadow:0 0 0 7px #ffc4da15}.path .node button.done{background:#32202b}.path .node svg{width:36px;height:36px}#game{text-align:center;padding-top:22px}#game>p{margin:0 auto}#game h2{margin:15px 0}#game dialog{text-align:left}
+
+.intro-slide > h2 { margin-top: 55px; }
+.intro-nav { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+.identity-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(240px, 2fr) minmax(120px, 1fr); gap: 14px; margin-top: 24px; }
+.identity-card { display: grid; position: relative; perspective: 1000px; }
+.identity-grid > .identity-card:last-child { grid-column: 1 / -1; }
+.identity-toggle { position: absolute; inset: 0; width: 100%; z-index: 1; border: 0; padding: 0; background: transparent; }
+.identity-toggle:hover, .identity-toggle:focus-visible { background: transparent; outline: 1px solid var(--pink); outline-offset: 3px; }
+.identity-inner { display: grid; transform-style: preserve-3d; transition: transform .55s; }
+.identity-card:has(.identity-toggle[aria-pressed="true"]) .identity-inner { transform: rotateY(180deg); }
+.identity-face { grid-area: 1 / 1; backface-visibility: hidden; border: 1px solid var(--line); padding: 20px; overflow-wrap: anywhere; }
+.identity-front, .identity-back { align-content: center; }
+.identity-front { text-align: center; }
+.identity-front h3 { font: inherit; font-size: 24px; margin: 0 0 8px; }
+.identity-face p, .identity-face ul { font: 400 15px/1.55 'DM Sans', sans-serif; margin: 0; }
+.identity-back { transform: rotateY(180deg); }
+#transitioncard .identity-back p { white-space: pre-line; }
+.identity-back ul { padding-left: 1.25em; }
+.identity-back li + li { margin-top: 6px; }
+@media (max-width: 600px) {
+  .identity-grid { grid-template-columns: 1fr; grid-template-rows: none; }
+}
+.motivation { margin: 40px 0 24px; }
+.motivation .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.motivation .identity-inner { min-height: 220px; }
+.motivation .identity-front { text-align: left; }
+.motivation .identity-back h3 { font-size: 17px; line-height: 1.35; margin: 0 0 10px; }
+.transition-text{white-space:pre-wrap;min-height:130px}.transition-dialog{max-width:600px}.note textarea{white-space:pre-wrap}
+
+h1,h2,.identity-front,.big{font-family:Fraunces,Georgia,serif;font-weight:400;letter-spacing:-.035em} h1{line-height:1.04} .identity-front{font-weight:500} .mono,small,label{font-weight:500} 
+
+.perspective { margin: 18px 0 24px; }
+.perspective .identity-front { text-align: left; }
+.perspective .identity-front h3 { font-size: 21px; }
+.outcome-copy p { margin: 6px 0 0; font-size: 16px; }
+.outcome-copy[hidden] { display: none; }
+
+.quote-page {
+  min-height: calc(100svh - 205px);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 24px;
+  padding: 28px 0;
+}
+.quote-page .quote-card { width: min(100%, 760px); }
+.quote-page .identity-inner { min-height: clamp(280px, 55svh, 520px); }
+.quote-page .identity-face { padding: clamp(24px, 5vw, 64px); }
+.quote-page .identity-front p {
+  font: 400 clamp(23px, 4vw, 42px)/1.25 Fraunces, Georgia, serif;
+  letter-spacing: -.025em;
+}
+.quote-page .identity-back h3 { margin: 0 0 14px; }
+.quote-page .identity-back p { font-size: clamp(17px, 2.3vw, 22px); }
+.result-page .stats .stat { border: 1px solid var(--line); padding: 18px 20px; }
+.conclusion-box { margin: 18px 0; padding: clamp(18px, 3vw, 30px); border: 1px solid var(--line); background: #ffc4da08; }
+.conclusion-box h3 { margin: 0 0 12px; font: 400 clamp(22px, 3.5vw, 32px)/1.25 Fraunces, Georgia, serif; }
+.conclusion-box p { max-width: 76ch; }
+.conclusion-box > :last-child { margin-bottom: 0; }
+.lewin-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+.lewin-step { padding: 16px; border-top: 2px solid var(--pink); background: #080a0c; }
+.lewin-step h4 { margin: 0 0 6px; font-size: 17px; }
+.lewin-step p { margin: 0; font-size: 15px; }
+@media (max-width: 650px) {
+  .lewin-steps { grid-template-columns: 1fr; }
+}
+
+.identity-grid > .identity-card:last-child .identity-face{text-align:center}.identity-grid > .identity-card:last-child .identity-face p{margin-inline:auto}
+.reference-list p { padding-left: 2em; text-indent: -2em; line-height: 2; overflow-wrap: anywhere; max-width: none; margin: 0 0 0.6em; }
+.reference-list a { color: inherit; text-decoration: underline; }
+</style></head><body><main><header class="mono"><span>Rebuilding everyday connection</span><span>Sugar Land, Texas</span></header>
+<section id="opening-quote" class="quote-page" aria-label="Opening quote">
+  <div class="quote-card" id="opening-quote-card"></div>
+  <button type="button" id="open-intro">Continue →</button>
+</section>
+<section id="intro" class="intro" hidden>
+<div class="intro-slide">
+<p tabindex="-1">Hello,</p>
+  <p>You are a senior in high school.</p>
+  <p>You live in Sugar Land, Texas, a suburb on the outskirts of Houston.</p>
+  <p>Your house has a front and back yard, a two-car garage, a home office, a game room, and a gym.</p>
+  <p>You live comfortably, with many of your daily needs met without leaving your home.</p>
+  <p>You are a member of your city’s Youth Focus Group.</p>
+  <p>You report your daily behaviors to Sugar Land’s Community Connection Committee.</p>
+  <p>Their goal is to build a more interconnected community, promote mutual understanding, and make social interaction more accessible. However, many aspects of everyday suburban life create barriers to connection.</p>
+  <p>Through your daily decisions, you will help the committee understand these barriers and explore opportunities for change.</p>
+  <p>This is Day 1.</p>
+  <p>Your choices matter.</p>
+</div>
+<div class="intro-slide" hidden>
+  <h2 tabindex="-1">How did we get here?</h2>
+  <section class="conclusion-box"><h3>Before — shared routines</h3><p>Before online alternatives were common, shopping, studying, and getting help more often brought people into the same spaces. Seeing the same faces helped people get to know one another, though those spaces weren’t always inclusive.</p></section>
+  <section class="conclusion-box"><h3>After — convenience and independence</h3><p>In Sugar Land today, delivery, online resources, and amenities at home make it easier to go about the day on your own. The options around us shape how often we visit shared spaces.</p></section>
+  <section class="conclusion-box"><h3>Proposed future — connection by design</h3><p>Rebuilding everyday connection takes changes in our habits and in the places that make going it alone easier. We can keep technology and private spaces while making shared spaces easier to use.</p></section>
+  <p>If you’re a suburban teen or young adult, consider how your identity, motivations, and choices shape your community, and what residents and institutions could change together.</p>
+</div>
+<div class="intro-slide" hidden>
+  <h2 tabindex="-1">Your character</h2>
+  <p>The character draws on my own experiences growing up in Sugar Land. During our in-class “I am” activity, I distinguished my personal identity, social identity, and social location. Your character’s options reflect one social location, not every resident’s experience.</p>
+  <div class="identity-grid" id="identitycards"></div></div>
+<div class="intro-slide" hidden>
+  <div class="motivation">
+    <h2 tabindex="-1">Why do you want to make change?</h2>
+    <p>How you see yourself can shape what gets you involved.</p>
+    <div class="choices" id="motivationchoices"></div>
+  </div>
+  <button id="start" disabled>Begin your day →</button>
+</div>
+<nav class="intro-nav" aria-label="Intro slides">
+  <button type="button" id="intro-back" hidden>← Back</button>
+  <button type="button" id="intro-next">Next →</button>
+</nav>
+</section>
+<section id="game" hidden><h2>What would you do?</h2><nav class="path" id="path" aria-label="Decision checkpoints"></nav><dialog id="panel" class="panel" aria-label="Decision"></dialog><dialog id="transition" class="panel transition-dialog" aria-label="Transition"><div id="transitiontext" class="transition-text" hidden></div><div id="transitioncard" class="perspective"></div><button id="transitionnext">Continue →</button></dialog></section>
+<section id="closing-quote" class="quote-page" aria-label="Closing quote" hidden>
+  <div class="quote-card" id="closing-quote-card"></div>
+  <button type="button" id="open-results">See your impact →</button>
+</section>
+<section id="results" aria-label="Conclusion" hidden>
+  <div class="result-page">
+    <h2 tabindex="-1">One day, multiplied.</h2>
+    <p id="summary"></p>
+    <div class="stats" id="stats"></div>
+    <p class="mono muted">Annual figures illustrate 180 similar days per person.</p>
+  </div>
+  <div class="result-page" hidden>
+    <h2 tabindex="-1">What if everyone did the same?</h2>
+    <p>What might Sugar Land look like in five years if people made similar choices? Daily habits can shift what people expect and which public spaces they use. Changing the city would also take organizing and policy decisions.</p>
+    <div id="city-benchmark" class="conclusion-box"></div>
+    <div id="city"></div>
+    <p class="mono muted">These figures represent fictional scenarios</p>
+  </div>
+  <article class="result-page conclusion-reading" hidden>
+    <h2 tabindex="-1">Rebuilding Everyday Connection</h2>
+    <section class="conclusion-box"><h3>Why our habits persist</h3><p>Fromm’s social character helps explain why we value convenience. Akers’ differential reinforcement explains why we repeat choices that save time, and conformity helps explain why we follow others’ lead when privacy feels expected. Lewin’s Field Theory ties those ideas together: people and their surroundings shape behavior, so changing our surroundings can change what feels easy or normal. SIMCA and EMSICA explain what can bring residents together to make those changes.</p></section>
+    <section class="conclusion-box">
+      <h3>Field Theory in Sugar Land</h3>
+      <p>Suburban infrastructure, social norms, and technology can make it easy to go about the day alone, with fewer chances to run into people.</p>
+
+    </section>
+    <section class="conclusion-box">
+      <h3>Social Change Theory: How can we create change?</h3>
+      <p>Lewin’s three-step model of social change provides a framework for addressing social disconnection.</p>
+      <div class="lewin-steps">
+        <div class="lewin-step">
+          <h4>01 — Unfreeze</h4>
+          <p>Question habits and social norms that prioritize convenience and independence over community engagement.</p>
+        </div>
+        <div class="lewin-step">
+          <h4>02 — Change</h4>
+          <p>Redesign public spaces, improve access to third places, and develop healthier relationships with technology.</p>
+        </div>
+        <div class="lewin-step">
+          <h4>03 — Refreeze</h4>
+          <p>Maintain environments and norms that support everyday social interaction.</p>
+        </div>
+      </div>
+    </section>
+    <section class="conclusion-box">
+      <h3>Action Research: Turning reflection into action</h3>
+      <p>Lewin’s Action Research model involves community members in a continuous cycle of research, action, and evaluation.</p>
+      <div class="lewin-steps">
+        <div class="lewin-step">
+          <h4>Research</h4>
+          <p>Gather residents’ perspectives and identify barriers to connection.</p>
+        </div>
+        <div class="lewin-step">
+          <h4>Action</h4>
+          <p>Collaborate with residents to implement initiatives that facilitate social interaction.</p>
+        </div>
+        <div class="lewin-step">
+          <h4>Evaluation</h4>
+          <p>Evaluate initiatives and adjust them based on community feedback.</p>
+        </div>
+      </div>
+
+    </section>
+  </article>
+  <article class="result-page conclusion-reading" hidden>
+    <h2 tabindex="-1">Social Power</h2>
+    <p>Social power shapes who gets heard and whose needs come first. In Sugar Land, the city controls public spending and land use, while businesses shape which services are available. Homeowners with private amenities may have different priorities from residents who rely on shared facilities.</p>
+    <section class="conclusion-box">
+      <h3>Resource Control</h3>
+      <p>When time, money, or transportation is limited, convenient services can be the practical choice. City and business decisions about resources shape who can use shared spaces.</p>
+    </section>
+    <section class="conclusion-box">
+      <h3>Participation</h3>
+      <p>Young people in the Youth Focus Group can weigh in on decisions that affect them, even though they don’t control the city budget. Hearing from people in different social locations helps spread the benefits beyond those who already have power.</p>
+    </section>
+    <section class="conclusion-box">
+      <h3>Consciousness</h3>
+      <p>Consciousness means noticing how social norms, technology, and economic incentives shape our habits, then asking which of those habits we can challenge.</p>
+    </section>
+  </article>
+  <article class="result-page conclusion-reading" hidden>
+    <h2 tabindex="-1">Connection or convenience?</h2>
+    <section class="conclusion-box"><h3>Competing perspectives</h3><p>Delivery helps when time or mobility is limited, AI can help when peers are unavailable, and time alone can be restorative. The energy meter reflects the effort it can take to socialize.</p><p>People should be able to connect without giving up privacy, rest, or convenience. That means making shared spaces easy to use and welcoming to people from different social locations.</p></section>
+    <div class="conclusion-box">
+      <h3>Social Service and Social Change</h3>
+      <p>Paul Kivel distinguishes social service, which meets immediate needs, from social change, which alters the conditions that create them (Kivel, 2017). Encouraging a conversation may ease loneliness today. Making places to meet easier to reach addresses one reason people have fewer chances to connect.</p>
+    </div>
+  </article>
+  <article class="result-page conclusion-reading" hidden>
+    <h2 tabindex="-1">References</h2>
+    <div class="conclusion-box reference-list">
+      <p>Akers, R. L. (1998). <i>Social learning and social structure: A general theory of crime and deviance</i>. Northeastern University Press.</p>
+      <p>Block, P. (2018). <i>Community: The structure of belonging</i> (2nd ed.). Berrett-Koehler Publishers.</p>
+      <p>Brown, A. M. (2017). <i>Emergent strategy: Shaping change, changing worlds</i>. AK Press.</p>
+      <p>Cooley, C. H. (1902). <i>Human nature and the social order</i>. Charles Scribner’s Sons.</p>
+      <p>Fromm, E. (1941). <i>Escape from freedom</i>. Farrar &amp; Rinehart.</p>
+      <p>Jones de Almeida, A. F. (2017). Radical social change: Searching for a new foundation. In INCITE! Women of Color Against Violence (Ed.), <i>The revolution will not be funded: Beyond the non-profit industrial complex</i> (pp. 185–195). Duke University Press.</p>
+      <p>Kivel, P. (2017). Social service or social change? In INCITE! Women of Color Against Violence (Ed.), <i>The revolution will not be funded: Beyond the non-profit industrial complex</i> (pp. 129–150). Duke University Press. <a href="https://doi.org/10.2307/j.ctv11smnz6.15" target="_blank" rel="noopener noreferrer">https://doi.org/10.2307/j.ctv11smnz6.15</a></p>
+      <p>Lewin, K. (1946). Action research and minority problems. <i>Journal of Social Issues, 2</i>(4), 34–46. <a href="https://doi.org/10.1111/j.1540-4560.1946.tb02295.x" target="_blank" rel="noopener noreferrer">https://doi.org/10.1111/j.1540-4560.1946.tb02295.x</a></p>
+      <p>Lewin, K. (1947). Frontiers in group dynamics: Concept, method and reality in social science; social equilibria and social change. <i>Human Relations, 1</i>(1), 5–41. <a href="https://doi.org/10.1177/001872674700100103" target="_blank" rel="noopener noreferrer">https://doi.org/10.1177/001872674700100103</a></p>
+      <p>Lewin, K. (1951). <i>Field theory in social science: Selected theoretical papers</i> (D. Cartwright, Ed.). Harper &amp; Brothers.</p>
+      <p>Pinquart, M., &amp; Silbereisen, R. K. (2004). Human development in times of social change: Theoretical considerations and research needs. <i>International Journal of Behavioral Development, 28</i>(4), 289–298. <a href="https://doi.org/10.1080/01650250344000406" target="_blank" rel="noopener noreferrer">https://doi.org/10.1080/01650250344000406</a></p>
+      <p>Tajfel, H., &amp; Turner, J. C. (1979). An integrative theory of intergroup conflict. In W. G. Austin &amp; S. Worchel (Eds.), <i>The social psychology of intergroup relations</i> (pp. 33–47). Brooks/Cole.</p>
+      <p>Tatum, B. D. (2000). The complexity of identity: “Who am I?” In M. Adams, W. J. Blumenfeld, R. Castañeda, H. W. Hackman, M. L. Peters, &amp; X. Zúñiga (Eds.), <i>Readings for diversity and social justice</i> (pp. 9–14). Routledge.</p>
+      <p>Telzer, E. H., van Hoorn, J., Rogers, C. R., &amp; Do, K. T. (2018). Social influence on positive youth development: A developmental neuroscience perspective. <i>Advances in Child Development and Behavior, 54</i>, 215–258. <a href="https://doi.org/10.1016/bs.acdb.2017.10.003" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/bs.acdb.2017.10.003</a></p>
+      <p>Thomas, E. F., Mavor, K. I., &amp; McGarty, C. (2012). Social identities facilitate and encapsulate action-relevant constructs: A test of the social identity model of collective action. <i>Group Processes &amp; Intergroup Relations, 15</i>(1), 75–88. <a href="https://doi.org/10.1177/1368430211413619" target="_blank" rel="noopener noreferrer">https://doi.org/10.1177/1368430211413619</a></p>
+      <p>Thomas, E. F., McGarty, C., &amp; Mavor, K. I. (2009). Transforming “apathy into movement”: The role of prosocial emotions in motivating action for social change. <i>Personality and Social Psychology Review, 13</i>(4), 310–333. <a href="https://doi.org/10.1177/1088868309343290" target="_blank" rel="noopener noreferrer">https://doi.org/10.1177/1088868309343290</a></p>
+      <p>van Zomeren, M., Postmes, T., &amp; Spears, R. (2008). Toward an integrative social identity model of collective action: A quantitative research synthesis of three socio-psychological perspectives. <i>Psychological Bulletin, 134</i>(4), 504–535. <a href="https://doi.org/10.1037/0033-2909.134.4.504" target="_blank" rel="noopener noreferrer">https://doi.org/10.1037/0033-2909.134.4.504</a></p>
+      <p>Vygotsky, L. S. (1978). <i>Mind in society: The development of higher psychological processes</i>. Harvard University Press.</p>
+      <p>Wagoner, B., &amp; Power, S. A. (2022). Social change. In <i>The Palgrave encyclopedia of the possible</i>. Palgrave Macmillan. <a href="https://doi.org/10.1007/978-3-319-98390-5_143-2" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/978-3-319-98390-5_143-2</a></p>
+    </div>
+  </article>
+  <nav class="intro-nav" aria-label="Conclusion pages">
+    <button type="button" id="results-back" hidden>← Back</button>
+    <button type="button" id="results-next">Next →</button>
+    <button type="button" id="reset" hidden>Start over</button>
+  </nav>
+</section>
+</main><aside class="footer" aria-label="Character status"><div class="meters"><div><div class="meterhead mono"><span>Social connection</span><span id="socialnum">50 / 100</span></div><div class="track" role="progressbar" aria-label="Social connection" aria-valuemin="0" aria-valuemax="100" id="socialtrack"><div class="fill" id="socialfill" style="width:50%"></div></div></div><div><div class="meterhead mono"><span>Energy</span><span id="energynum">50 / 100</span></div><div class="track" role="progressbar" aria-label="Energy" aria-valuemin="0" aria-valuemax="100" id="energytrack"><div class="fill" id="energyfill" style="width:50%"></div></div></div></div></aside><script>
+const identities = [
+  {
+    name: 'Personal Identity',
+    definition: 'One’s unique traits, values, beliefs, and habits shaped by individual characteristics, social interactions, and lived experiences.',
+    reflection: [
+      'I value independence and convenience.',
+      'I enjoy spending time with friends and pursuing my own interests.'
+    ]
+  },
+  {
+    name: 'Social Identity',
+    definition: 'One’s sense of self derived from belonging to social or cultural groups and the meaning attached to those memberships.',
+    reflection: [
+      'I am a high school student and a member of the Youth Focus Group.',
+      'I belong to school and neighborhood communities.'
+    ]
+  },
+  {
+    name: 'Social Location',
+    definition: 'One’s position in society’s social, political, and economic structures, shaped by intersecting social characteristics and systems of power.',
+    reflection: [
+      'I live in a suburban community with access to technology and private amenities.',
+      'As a young resident, I have limited influence over city decisions.'
+    ]
+  },
+  {
+    name: 'Intersectionality',
+    definition: 'How social identities and locations, such as race, gender, and socioeconomic status, interact with one another and with systems of power to shape unique experiences of privilege, discrimination, and oppression.',
+    reflection: 'Being a young suburban resident with access to private amenities shapes my opportunities for connection and my influence over community decisions. Other residents may experience these opportunities and barriers differently.'
+  }
+];
+
+const motivations = [
+  {
+    name: 'Option 1',
+    definition: 'I’ve always wanted a more connected community. I joined the Youth Focus Group when I learned the committee was working toward the same goal.',
+    backTitle: 'Option 1 — Social Identity Model of Collective Action (SIMCA)',
+    reflection: "SIMCA identifies social identity, perceived injustice, and collective efficacy as predictors of collective action. Your existing identity as an advocate motivated you to join a group with shared goals (van Zomeren et al., 2008)."
+  },
+  {
+    name: 'Option 2',
+    definition: 'Talking with other Youth Focus Group members made me more aware of inequality and isolation in our city. We shared the same concerns, and once I felt I belonged and saw what we could do together, I wanted to help.',
+    backTitle: 'Option 2 — Encapsulation Model of Social Identity in Collective Action (EMSICA)',
+    reflection: "EMSICA explains how shared perceptions of injustice and collective efficacy can foster a social identity that motivates action. Your interactions with group members developed your sense of belonging and motivation to act (Thomas et al., 2009)."
+  }
+];
+const transitions = [
+  ``, // Food to class
+  ``, // Class to walk
+  ``, // Walk to gym
+  ``, // Gym to study
+  ``  // Study to help
+];
+const decisions = [
+  {
+    "label": "Food",
+    "question": "You’re hungry. How will you get your meal?",
+    "perspective": {
+      "name": "Christopher Alexander",
+      "definition": "“This aliveness grows out of a sense of wholeness” (Block, 2018, p. 19).",
+      "reflection": "Alexander sees connected physical spaces as places where people can feel a sense of belonging and community life."
+    },
+    "options": [
+      {
+        "title": "Eat at a local restaurant.",
+        "concept": "Radical social change",
+        "explanation": "Jones de Almeida argues that social change starts to show up in how we live and relate to others. Eating at a local restaurant gives you a chance to practice the kind of everyday connection you want in your community.",
+        "s": 7,
+        "e": -8,
+        "smiles": 2,
+        "talk": 1,
+        "reading": {
+          "title": "Radical Social Change: Searching for a New Foundation",
+          "pages": "PDF pp. 4, 9."
+        }
+      },
+      {
+        "title": "Order food delivery.",
+        "concept": "Fromm’s social character",
+        "explanation": "When speed and convenience are valued, ordering delivery can feel like the obvious choice. Fromm’s social character explains how shared social and economic conditions shape what we come to want (Fromm, 1941).",
+        "s": -3,
+        "e": 5,
+        "smiles": 0,
+        "talk": 0
+      }
+    ],
+    "conceptCard": {
+      "name": "Benevolence",
+      "reflection": "Benevolence means goodwill and concern for others. Growing up in Sugar Land made me wonder what we miss when we always choose convenience. A meal at a local restaurant can be a chance to get to know someone outside my usual circle."
+    }
+  },
+  {
+    "label": "Class",
+    "question": "You walk into class. Where will you sit?",
+    "perspective": {
+      "name": "Robert Putnam",
+      "definition": "“A pluralistic democracy requires lots of bridging social capital, not just the bonding variety” (Block, 2018, p. 18).",
+      "reflection": "Putnam argues that ties beyond our usual circles help connect a community."
+    },
+    "options": [
+      {
+        "title": "Sit with unfamiliar classmates.",
+        "concept": "Differential association",
+        "explanation": "Sitting with unfamiliar classmates exposes you to new ways of interacting. With repeated contact, you can pick up habits that make it easier to approach people (Akers, 1998).",
+        "s": 10,
+        "e": -9,
+        "smiles": 2,
+        "talk": 2
+      },
+      {
+        "title": "Sit alone and use your phone.",
+        "concept": "Cooley’s looking-glass self",
+        "explanation": "Sitting alone with your phone may feel safer if you expect classmates to judge you. In Cooley’s looking-glass self, what we imagine others think of us can shape how we see ourselves and act (Cooley, 1902).",
+        "s": -4,
+        "e": 3,
+        "smiles": 0,
+        "talk": 0
+      }
+    ],
+    "conceptCard": {
+      "name": "Empathy & Affect",
+      "reflection": "Empathy means understanding and sharing others’ feelings. Affect is what we feel and how we respond. My school’s multicultural events helped me appreciate growing up around people with different backgrounds. Sitting with someone new is another chance to understand what life feels like for them."
+    }
+  },
+  {
+    "label": "Walk",
+    "question": "You’re out for a walk in your neighborhood. What do you do?",
+    "perspective": {
+      "name": "Peter Koestenbaum",
+      "definition": "“Freedom is what creates accountability” (Block, 2018, p. 21).",
+      "reflection": "Koestenbaum connects the freedom to make everyday choices with responsibility for the people around us."
+    },
+    "options": [
+      {
+        "title": "Walk without headphones.",
+        "concept": "Intentional adaptation",
+        "explanation": "Intentional adaptation means deciding how to respond to change. Technology is part of daily life, and you can choose when to use it. Walking without headphones leaves more room for a spontaneous hello.",
+        "s": 6,
+        "e": -3,
+        "smiles": 3,
+        "talk": 1,
+        "reading": {
+          "title": "Emergent Strategy — Intentional Adaptation",
+          "pages": ""
+        }
+      },
+      {
+        "title": "Listen to music and avoid interruptions.",
+        "concept": "Conformity",
+        "explanation": "Conformity means adjusting our behavior or attitudes to fit group norms. When headphones and privacy are the norm in public, others may follow, making privacy and independence even more expected.",
+        "s": -3,
+        "e": 5,
+        "smiles": 0,
+        "talk": 0
+      }
+    ],
+    "conceptCard": {
+      "name": "Apathy",
+      "reflection": "Apathy means a lack of interest, concern, or emotional involvement. Wearing headphones alone says little about whether we care, but tuning out regularly can make us less aware of others. I value independence, and I also wonder how approachable I seem. Even a quick hello can help."
+    }
+  },
+  {
+    "label": "Exercise",
+    "question": "Where will you work out?",
+    "perspective": {
+      "name": "David Bornstein",
+      "definition": "“Sustainable changes in community occur locally on a small scale, happen slowly, and are initiated at a grassroots level” (Block, 2018, p. 26).",
+      "reflection": "Bornstein sees lasting change as something that grows slowly out of small, local efforts led by community members."
+    },
+    "options": [
+      {
+        "title": "Exercise at a public recreation center.",
+        "concept": "Imitation or modeling",
+        "explanation": "At a recreation center, you can watch how people greet one another, exercise, and share equipment. Seeing people do these things can make it easier to join in (Akers, 1998).",
+        "s": 7,
+        "e": -8,
+        "smiles": 2,
+        "talk": 1
+      },
+      {
+        "title": "Work out at home.",
+        "concept": "Unrecognized privilege",
+        "explanation": "Tatum points out how easily we take privilege for granted. A home gym reflects economic privilege and makes it possible to exercise without relying on a shared facility.",
+        "s": -2,
+        "e": -3,
+        "smiles": 0,
+        "talk": 0,
+        "reading": {
+          "title": "The Complexity of Identity: ‘Who Am I?’",
+          "pages": "PDF p. 2."
+        }
+      }
+    ],
+    "conceptCard": {
+      "name": "Prosocial Behavior",
+      "reflection": "Prosocial behavior means choosing to do something that helps others. Coaching young runners in the Houston area showed me how shared exercise makes it easy to cheer someone on, lend a hand, or share equipment. I like the convenience of exercising alone, and I value the friendships that come from exercising together."
+    }
+  },
+  {
+    "label": "Study",
+    "question": "You need to study. Where will you go?",
+    "perspective": {
+      "name": "John McKnight",
+      "definition": "“Communities are built from the assets and gifts of their citizens, not from the citizens’ needs or deficiencies” (Block, 2018, p. 14).",
+      "reflection": "McKnight sees residents’ knowledge, skills, and talents as resources that strengthen a community when shared."
+    },
+    "options": [
+      {
+        "title": "Study at a public library with friends.",
+        "concept": "Positive peer pressure",
+        "explanation": "Peer pressure can be positive. Studying with friends can give you a shared set of expectations, help you pick up better habits, and keep you working toward your goals.",
+        "s": 11,
+        "e": -7,
+        "smiles": 3,
+        "talk": 3,
+        "reading": {
+          "title": "Social Influence on Positive Youth Development",
+          "pages": "PDF pp. 8, 16."
+        }
+      },
+      {
+        "title": "Study independently at home.",
+        "concept": "Differential reinforcement",
+        "explanation": "If studying at home saves time and gives you a quiet, comfortable space, those rewards make it more likely you’ll do it again (Akers, 1998).",
+        "s": -3,
+        "e": 4,
+        "smiles": 0,
+        "talk": 0
+      }
+    ],
+    "conceptCard": {
+      "name": "Cooperation",
+      "reflection": "Cooperation means working toward a goal that benefits everyone involved. I care about doing well in school and see the appeal of studying alone. When I study with others, we can share what we know, help each other learn, and get to know one another along the way."
+    }
+  },
+  {
+    "label": "Help",
+    "question": "A classmate is stuck on a concept you know. What do you do?",
+    "perspective": {
+      "name": "Werner Erhard",
+      "definition": "“A shift in speaking and listening is the essence of transformation” (Block, 2018, p. 15).",
+      "reflection": "Erhard sees conversation as a way to change how we think. Listening to where your classmate got stuck helps you build on what they already know."
+    },
+    "options": [
+      {
+        "title": "Spend some of your free time explaining the concept to them.",
+        "concept": "Vygotsky’s sociocultural theory",
+        "explanation": "Vygotsky’s sociocultural theory shows how a peer who understands the material can help someone learn. Ask where your classmate got stuck, then offer a hint or example to help them do what they couldn’t yet do alone (Vygotsky, 1978).",
+        "s": 9,
+        "e": -8,
+        "smiles": 1,
+        "talk": 2
+      },
+      {
+        "title": "Recommend that they use AI to understand the concept.",
+        "concept": "Human development in changing social environments",
+        "explanation": "Technology changes how we learn and who we learn with. AI makes academic help easier to get. When it takes the place of helping each other, we may get fewer chances to practice communication and build relationships, with consequences for learning and social development.",
+        "s": -2,
+        "e": 5,
+        "smiles": 0,
+        "talk": 0,
+        "reading": {
+          "title": "Human Development in Times of Social Change",
+          "pages": ""
+        }
+      }
+    ],
+    "conceptCard": {
+      "name": "Altruism",
+      "reflection": "Altruism means helping someone without expecting anything in return, like taking time to explain a concept to a classmate. I learned to knit and crochet on YouTube, then made friends who shared those interests. Technology helped me learn, and sharing what I learned helped me connect."
+    }
+  }
+];
+
+const $=id=>document.getElementById(id);let answers=Array(6).fill(null),current=0;let notes={};try{notes=JSON.parse(localStorage.getItem('connection-notes')||'{}')}catch{};function save(){try{localStorage.setItem('connection-notes',JSON.stringify(notes))}catch{}}function show(id){['opening-quote','intro','game','closing-quote','results'].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}function totals(){let t={s:50,e:50,smiles:0,talk:0,count:0};answers.forEach((a,i)=>{if(a===null)return;let o=decisions[i].options[a];t.s+=o.s;t.e+=o.e;t.smiles+=o.smiles;t.talk+=o.talk;t.count+=a===0?1:0});t.s=Math.max(0,Math.min(100,t.s));t.e=Math.max(0,Math.min(100,t.e));return t}function meters(){let t=totals();[['social',t.s],['energy',t.e]].forEach(([k,v])=>{$(k+'num').textContent=v+' / 100';$(k+'fill').style.width=v+'%';$(k+'track').setAttribute('aria-valuenow',v)})}const icons=['<path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v19M20 3c-4 3-4 9 0 10v9"/>','<path d="M3 4h18v12H3zM8 21h8M12 16v5"/>','<circle cx="13" cy="4" r="2"/><path d="m7 21 4-7 3 3 2 5M5 12l4-4 4 1 4 4 3 1M11 14l2-5"/>','<path d="M3 8v8M7 5v14M17 5v14M21 8v8M7 12h10M1 12h2M21 12h2"/>','<path d="M12 5v16M3 3c4 0 7 0 9 2 2-2 5-2 9-2v16c-4 0-7 0-9 2-2-2-5-2-9-2z"/>','<path d="M3 4h18v13H9l-6 4zM8 9h8M8 13h5"/>'];
+function render(){const path=$('path');if(!path.children.length){decisions.forEach((d,i)=>{let n=document.createElement('div');n.className='node';let b=document.createElement('button');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+icons[i]+'</svg>';b.setAttribute('aria-label',d.label+' checkpoint');b.onclick=()=>{openChoice();$('panel').showModal()};n.append(b);path.append(n)})}Array.from(path.children).forEach((n,i)=>{let offset=current-i,dist=Math.abs(offset),b=n.firstChild;n.style.setProperty('--offset',offset);n.style.setProperty('--scale',dist===0?1:dist===1?.68:.42);n.style.opacity=dist===0?1:dist===1?.42:dist===2?.14:0;n.style.visibility=dist>2?'hidden':'visible';b.className=i===current?'active':i<current?'done':'';b.disabled=i!==current});meters()}
+function showOutcome(container, option) {
+  container.replaceChildren();
+  container.hidden = !option?.explanation;
+  if (container.hidden) return;
+
+  const title = document.createElement('strong');
+  title.textContent = option.concept;
+  const paragraph = document.createElement('p');
+  paragraph.textContent = option.explanation;
+  container.append(title, paragraph);
+
+  if (option.reading) {
+    const { title, pages } = option.reading;
+    const reading = document.createElement('p');
+    reading.className = 'muted';
+    reading.textContent = `Reading: “${title}”${pages ? ', ' + pages : '.'}`;
+    container.append(reading);
+  }
+}
+
+function addChoiceButtons(container, options, selected, onSelect) {
+  const buttons = options.map((option, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'choice';
+    button.textContent = option.title;
+    button.onclick = () => {
+      markSelected(index);
+      onSelect(index);
+    };
+    return button;
+  });
+
+  function markSelected(index) {
+    buttons.forEach((button, i) => {
+      button.classList.toggle('selected', i === index);
+      button.setAttribute('aria-pressed', String(i === index));
+    });
+  }
+
+  markSelected(selected);
+  container.replaceChildren(...buttons);
+}
+
+function openChoice() {
+  const decision = decisions[current];
+  const panel = $('panel');
+  panel.innerHTML = `
+    <button class="close" aria-label="Close">×</button>
+    <h2></h2>
+    <div class="perspective"></div>
+    <div class="choices decision-options"></div>
+    <div class="note outcome-copy" id="authored-outcome" hidden></div>
+    <button id="next" hidden></button>`;
+  panel.querySelector('.close').onclick = () => panel.close();
+  panel.querySelector('h2').textContent = decision.question;
+  panel.querySelector('.perspective').append(createFlipCard(decision.perspective).card);
+
+  $('next').textContent = 'Continue →';
+  $('next').onclick = () => {
+    panel.close();
+    const transitionText = transitions[current] ?? '';
+    $('transitiontext').textContent = transitionText;
+    $('transitiontext').hidden = !transitionText.trim();
+    $('transitioncard').replaceChildren(createFlipCard(decision.conceptCard).card);
+    $('transition').showModal();
+  };
+
+  function displayOutcome(index) {
+    const option = decision.options[index];
+    showOutcome($('authored-outcome'), option);
+    $('next').hidden = !option;
+  }
+
+  addChoiceButtons(panel.querySelector('.decision-options'), decision.options, answers[current], index => {
+    answers[current] = index;
+    meters();
+    displayOutcome(index);
+  });
+  displayOutcome(answers[current]);
+}
+const cityScenarios = [
+  {
+    "range": "0–2 of 6",
+    "title": "A more private city",
+    "feeling": "45% of residents report knowing fewer than three of their neighbors by name.",
+    "spaces": "Recreation center visits fall 20%, and libraries shorten their hours as demand drops.",
+    "technology": "Food delivery orders increase by 35%, and students increasingly rely on AI instead of peer assistance.",
+    "government": "The city prioritizes services supporting private, car-dependent routines.",
+    "dailyLife": "Residents can meet most daily needs at home without interacting with people they don’t know."
+  },
+  {
+    "range": "3–4 of 6",
+    "title": "A city balancing connection and convenience",
+    "feeling": "60% of residents report feeling a sense of belonging in their neighborhood.",
+    "spaces": "Recreation center and library attendance increases by 15%, primarily on weekends.",
+    "technology": "Residents order food delivery twice a week on average but continue to dine out socially.",
+    "government": "The city renovates two community centers.",
+    "dailyLife": "Residents see friends regularly and rarely strike up conversations with strangers."
+  },
+  {
+    "range": "5–6 of 6",
+    "title": "A more interconnected city",
+    "feeling": "80% of residents report a sense of belonging, and the average resident knows eight neighbors by name.",
+    "spaces": "Recreation center and library visits rise 40%, so both extend their hours.",
+    "technology": "Food delivery orders decrease by 30%, and recreational screen time decreases by 30 minutes per day.",
+    "government": "The city increases funding for shared public facilities and community programs.",
+    "dailyLife": "Residents see familiar faces during the day, so they stop to talk and help one another more often."
+  }
+];
+function results(){let t=totals();show('results');$('summary').textContent=`You chose ${t.count} of 6 opportunities for more public interaction. Your day ends with ${t.s}/100 social connection and ${t.e}/100 energy.`;$('stats').innerHTML=[[t.smiles,'Additional opportunities for smiles today'],[t.talk,'Additional opportunities for conversations today'],[t.smiles*180,'Additional smile opportunities per person per year'],[t.talk*180,'Additional conversation opportunities per person per year']].map(([v,l])=>`<div class="stat"><div class="big">+${v.toLocaleString()}</div><div>${l}</div></div>`).join('');
+  const scenario = cityScenarios[t.count <= 2 ? 0 : t.count <= 4 ? 1 : 2];
+  $('city-benchmark').innerHTML = `<div class="mono muted">Your benchmark: ${t.count} of 6 socializing choices</div><h3>${scenario.title}</h3>`;
+  $('city').innerHTML = [
+    ['How residents might feel', scenario.feeling],
+    ['Use of public spaces', scenario.spaces],
+    ['Relationship with technology', scenario.technology],
+    ['Possible government priorities', scenario.government],
+    ['Everyday life', scenario.dailyLife]
+  ].map(([label, description]) => `<div class="stat"><div class="mono muted">${label}</div><p>${description}</p></div>`).join('');
+  meters();
+}
+const introSlides = [...document.querySelectorAll('.intro-slide')];
+let introSlide = 0;
+
+function showIntroSlide(index) {
+  introSlide = index;
+  introSlides.forEach((slide, i) => { slide.hidden = i !== index; });
+  $('intro-back').hidden = index === 0;
+  $('intro-next').hidden = index === introSlides.length - 1;
+  introSlides[index].querySelector('[tabindex="-1"]').focus();
+  window.scrollTo(0, 0);
+}
+
+$('intro-back').onclick = () => showIntroSlide(introSlide - 1);
+$('intro-next').onclick = () => showIntroSlide(introSlide + 1);
+
+function createFlipCard({ name, frontTitle = name, definition, reflection, backTitle }, onFlip) {
+  const card = document.createElement('article');
+  card.className = 'identity-card';
+  card.innerHTML = `
+    <button type="button" class="identity-toggle" aria-pressed="false"></button>
+    <div class="identity-inner">
+      <div class="identity-face identity-front"><h3></h3><p></p></div>
+      <div class="identity-face identity-back" aria-hidden="true"></div>
+    </div>`;
+
+  const toggle = card.querySelector('.identity-toggle');
+  const front = card.querySelector('.identity-front');
+  const back = card.querySelector('.identity-back');
+  toggle.setAttribute('aria-label', 'Flip ' + name + ' card');
+  const frontHeading = front.querySelector('h3');
+  if (frontTitle) frontHeading.textContent = frontTitle;
+  else frontHeading.remove();
+  const frontText = front.querySelector('p');
+  if (definition) frontText.textContent = definition;
+  else frontText.remove();
+
+  const content = document.createElement(Array.isArray(reflection) ? 'ul' : 'p');
+  if (Array.isArray(reflection)) {
+    reflection.forEach(point => {
+      const item = document.createElement('li');
+      item.textContent = point;
+      content.append(item);
+    });
+  } else {
+    content.textContent = reflection;
+  }
+  if (backTitle) {
+    const heading = document.createElement('h3');
+    heading.textContent = backTitle;
+    back.append(heading);
+  }
+  back.append(content);
+
+  function setFlipped(flipped) {
+    toggle.setAttribute('aria-pressed', String(flipped));
+    front.setAttribute('aria-hidden', String(flipped));
+    back.setAttribute('aria-hidden', String(!flipped));
+  }
+  toggle.onclick = () => {
+    const flipped = toggle.getAttribute('aria-pressed') === 'false';
+    setFlipped(flipped);
+    onFlip?.(flipped);
+  };
+  return { card, setFlipped };
+}
+
+identities.forEach(identity => {
+  $('identitycards').append(createFlipCard(identity).card);
+});
+
+const motivationCards = motivations.map((motivation, index) => {
+  const entry = createFlipCard(motivation, flipped => {
+    if (flipped) {
+      motivationCards.forEach((other, i) => {
+        if (i !== index) other.setFlipped(false);
+      });
+    }
+    $('start').disabled = !flipped;
+  });
+  $('motivationchoices').append(entry.card);
+  return entry;
+});
+const openingQuote = createFlipCard({
+  name: 'Wagoner and Power quote',
+  frontTitle: '',
+  definition: '“Social change describes the transformations of a society in terms of values systems, social organization, and practices” (Wagoner & Power, 2022).',
+  backTitle: 'Relevance',
+  reflection: 'Social change involves transforming the way people interact, organize themselves, and function within society. By working toward a more interconnected city, the Community Connections Committee seeks to change existing social practices and foster a culture of community engagement and belonging.'
+});
+const closingQuote = createFlipCard({
+  name: 'Thomas et al. quote',
+  frontTitle: '',
+  definition: '“In broad terms, social change can be defined as change in typical characteristics of a society, such as norms, values, cultural products, and symbols (Calhoun, 1992; Endruweit, 1989)” (Thomas et al., 2012).',
+  backTitle: 'Relevance',
+  reflection: "Social change requires shifting the shared norms and values that guide people's everyday behaviors. Through the Youth Focus Group, participants can identify existing social norms that contribute to isolation and develop initiatives that encourage interconnectedness, inclusivity, and collective responsibility."
+});
+
+$('opening-quote-card').append(openingQuote.card);
+$('closing-quote-card').append(closingQuote.card);
+
+function showQuote(id, quote) {
+  quote.setFlipped(false);
+  show(id);
+  quote.card.querySelector('button').focus({ preventScroll: true });
+}
+
+$('open-intro').onclick = () => {
+  show('intro');
+  showIntroSlide(0);
+};
+const resultPages = [...document.querySelectorAll('.result-page')];
+let resultPage = 0;
+
+function showResultPage(index) {
+  resultPage = index;
+  resultPages.forEach((page, i) => { page.hidden = i !== index; });
+  const lastPage = index === resultPages.length - 1;
+  $('results-back').hidden = index === 0;
+  $('results-next').hidden = lastPage;
+  $('reset').hidden = !lastPage;
+  resultPages[index].querySelector('h2').focus();
+  window.scrollTo(0, 0);
+}
+
+$('results-back').onclick = () => showResultPage(resultPage - 1);
+$('results-next').onclick = () => showResultPage(resultPage + 1);
+$('open-results').onclick = () => {
+  results();
+  showResultPage(0);
+};
+
+$('transition').addEventListener('cancel',e=>e.preventDefault());
+$('transitionnext').onclick = () => {
+  $('transition').close();
+  if (current === decisions.length - 1) {
+    showQuote('closing-quote', closingQuote);
+  } else {
+    current++;
+    render();
+    $('path').querySelector('.active').focus();
+  }
+};
+$('start').onclick=()=>{show('game');render()};$('reset').onclick=()=>{answers=Array(6).fill(null);current=0;meters();showQuote('opening-quote', openingQuote)};meters();
+
+</script></body></html>
